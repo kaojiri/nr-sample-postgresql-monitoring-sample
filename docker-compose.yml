@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  postgres-db:
+    # カスタムDockerfileでPostgreSQL 15 + 拡張機能をビルド（タスク2で作成）
+    build:
+      context: ./postgres
+      dockerfile: Dockerfile
+    container_name: postgres-db
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - NR_MONITOR_USER=${NR_MONITOR_USER}
+      - NR_MONITOR_PASSWORD=${NR_MONITOR_PASSWORD}
+    networks:
+      - monitoring-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web-app:
+    # Node.js + Express.jsアプリケーション（タスク3で作成）
+    build:
+      context: ./web-app
+      dockerfile: Dockerfile
+    container_name: web-app
+    environment:
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+      - DB_NAME=${POSTGRES_DB}
+      - DB_USER=${POSTGRES_USER}
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+      - PORT=${WEB_APP_PORT}
+      - NEW_RELIC_LICENSE_KEY=${NEW_RELIC_LICENSE_KEY}
+      - NEW_RELIC_APP_NAME=${NEW_RELIC_APP_NAME:-PostgreSQL-Monitoring-WebApp}
+      - NEW_RELIC_LOG_LEVEL=${NEW_RELIC_LOG_LEVEL:-info}
+    ports:
+      - "${WEB_APP_PORT}:${WEB_APP_PORT}"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    networks:
+      - monitoring-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${WEB_APP_PORT}/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  newrelic-agent:
+    # New Relic Infrastructure Agent with PostgreSQL Integration
+    build:
+      context: ./newrelic
+      dockerfile: Dockerfile
+    container_name: newrelic-agent
+    environment:
+      # New Relicライセンスキー
+      - NRIA_LICENSE_KEY=${NEW_RELIC_LICENSE_KEY}
+      # PostgreSQL接続情報（環境変数として渡す）
+      - POSTGRES_HOST=postgres-db
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${NR_MONITOR_USER}
+      - POSTGRES_PASSWORD=${NR_MONITOR_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    networks:
+      - monitoring-network
+    restart: unless-stopped
+
+networks:
+  monitoring-network:
+    driver: bridge

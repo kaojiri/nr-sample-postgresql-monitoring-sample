@@ -1,0 +1,25 @@
+# New Relic Infrastructure Agent Configuration
+# このファイルはNew Relic Infrastructure Agentの基本設定を定義します
+
+# ライセンスキー（環境変数から取得）
+license_key: ${NRIA_LICENSE_KEY}
+
+# ホストの表示名
+display_name: postgres-monitoring-sample
+
+# ログレベル（debug, info, warn, error）
+log_level: info
+
+# ログファイルの出力先
+log_file: stdout
+
+# メトリクス送信間隔（秒）
+metrics_network_sample_rate: 10
+metrics_process_sample_rate: 20
+metrics_storage_sample_rate: 20
+metrics_system_sample_rate: 10
+
+# カスタム属性（オプション）
+custom_attributes:
+  environment: development
+  purpose: postgresql-monitoring-demo

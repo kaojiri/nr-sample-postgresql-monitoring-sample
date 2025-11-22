@@ -1,0 +1,22 @@
+{
+  "name": "newrelic-postgres-monitoring-webapp",
+  "version": "1.0.0",
+  "description": "Sample web application for demonstrating New Relic PostgreSQL monitoring",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "keywords": ["newrelic", "postgresql", "monitoring", "sample"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "newrelic": "^12.5.1",
+    "pg": "^8.11.3",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

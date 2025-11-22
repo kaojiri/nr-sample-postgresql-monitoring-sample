@@ -1,0 +1,49 @@
+# New Relic PostgreSQL On-Host Integration Configuration
+# このファイルはPostgreSQLインテグレーションの設定を定義します
+
+integrations:
+  - name: nri-postgresql
+    env:
+      # PostgreSQL接続情報
+      # 環境変数から取得（Docker Composeで設定）
+      # {{変数名}}の形式で環境変数を参照
+      HOSTNAME: {{POSTGRES_HOST}}
+      PORT: {{POSTGRES_PORT}}
+      USERNAME: {{POSTGRES_USER}}
+      PASSWORD: {{POSTGRES_PASSWORD}}
+      DATABASE: {{POSTGRES_DB}}
+      
+      # Entity名を明示的に設定（APMとの連携に必要）
+      # フォーマット: hostname:port
+      ENTITY_NAME: {{POSTGRES_HOST}}:{{POSTGRES_PORT}}
+      
+      # クエリモニタリングを有効化（重要！）
+      ENABLE_QUERY_MONITORING: 'true'
+      
+      # クエリモニタリングのしきい値設定（より多くのクエリをキャプチャ）
+      QUERY_MONITORING_COUNT_THRESHOLD: 1   # 1回以上実行されたクエリをキャプチャ
+      QUERY_MONITORING_RESPONSE_TIME_THRESHOLD: 10  # 10ミリ秒以上のクエリをキャプチャ
+      
+      # 収集するメトリクスのリスト（ALL = すべてのメトリクス）
+      COLLECTION_LIST: ALL
+      
+      # SSL接続設定（開発環境ではfalse）
+      ENABLE_SSL: 'false'
+      
+      # タイムアウト設定（秒）
+      TIMEOUT: 10
+      
+      # カスタムクエリの有効化（オプション）
+      CUSTOM_METRICS_QUERY: ''
+      
+      # pg_stat_statementsの使用
+      ENABLE_PG_STAT_STATEMENTS: 'true'
+      
+      # pg_stat_monitorの使用（より詳細なクエリ情報を提供）
+      ENABLE_PG_STAT_MONITOR: 'true'
+      
+    interval: 15s  # より頻繁にデータを収集（15秒ごと）
+    labels:
+      env: development
+      role: database
+    inventory_source: config/postgresql
